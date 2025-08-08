@@ -1,162 +1,199 @@
-# Sistema de Tickets Zoho Desk
+# 🚀 Sistema de Tickets Zoho Desk - Flask
 
-Un minisistema web desarrollado en Flask para crear y gestionar tickets de soporte utilizando la API de Zoho Desk.
+[![Python](https://img.shields.io/badge/Python-3.8+-blue.svg)](https://www.python.org/downloads/)
+[![Flask](https://img.shields.io/badge/Flask-2.2.5-green.svg)](https://flask.palletsprojects.com/)
+[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-## 🚀 Características
+Sistema completo de gestión de tickets integrado con Zoho Desk API, desarrollado en Flask. Permite crear, gestionar y asociar tickets con entidades de tu sistema existente.
 
-- ✅ Creación de tickets con validación de formularios
-- ✅ Integración completa con Zoho Desk API
-- ✅ Gestión de prioridades (Baja, Media, Alta, Urgente)
-- ✅ Asignación de departamentos
-- ✅ Interfaz moderna y responsive con Bootstrap 5
-- ✅ Listado de tickets existentes
-- ✅ Validación de formularios en tiempo real
-- ✅ Mensajes de confirmación y error
+## ✨ Características
 
-## 📋 Requisitos Previos
+- 🔐 **Autenticación OAuth2** con Zoho Desk
+- 🎫 **Gestión completa de tickets** (crear, listar, filtrar)
+- 👥 **Gestión automática de contactos**
+- 🔗 **Integración modular** para otros sistemas Flask
+- 🌐 **API REST** para integración programática
+- 📊 **Campos personalizados** para asociación con sistemas externos
+- ⚡ **Manejo automático** de rate limiting y errores
+- 📱 **Interfaz web moderna** con Bootstrap 5
+- 🔄 **Blueprint Flask** para integración fácil
 
-- Python 3.7 o superior
-- Cuenta de Zoho Desk con acceso a la API
-- Credenciales de la API de Zoho Desk
+## 🏗️ Arquitectura
 
-## 🛠️ Instalación
+```
+📁 Sistema de Tickets Zoho Desk/
+├── 🎯 app.py                    # Aplicación Flask principal
+├── 🔧 zoho_desk_integration.py  # Módulo de integración
+├── 📚 example_integration.py    # Ejemplo de integración
+├── 🧪 test_integration.py       # Script de pruebas
+├── 📖 INTEGRATION_GUIDE.md      # Guía completa
+├── 🎨 templates/                # Plantillas HTML
+├── 📋 requirements.txt          # Dependencias
+└── 📄 README.md                 # Documentación
+```
 
-1. **Clonar o descargar el proyecto**
-   ```bash
-   git clone <url-del-repositorio>
-   cd sistema-tickets-zoho
-   ```
+## 🚀 Instalación Rápida
 
-2. **Crear entorno virtual**
-   ```bash
-   python -m venv venv
-   source venv/bin/activate  # En Windows: venv\Scripts\activate
-   ```
+### 1. Clonar el repositorio
+```bash
+git clone https://github.com/tu-usuario/zoho-desk-tickets.git
+cd zoho-desk-tickets
+```
 
-3. **Instalar dependencias**
-   ```bash
-   pip install -r requirements.txt
-   ```
+### 2. Instalar dependencias
+```bash
+pip install -r requirements.txt
+```
 
-4. **Configurar variables de entorno**
-   ```bash
-   cp env.example .env
-   ```
-   
-   Edita el archivo `.env` con tus credenciales de Zoho Desk:
-   ```env
-   SECRET_KEY=tu-secret-key-aqui
-   ZOHO_ORG_ID=tu-org-id-aqui
-   ZOHO_CLIENT_ID=tu-client-id-aqui
-   ZOHO_CLIENT_SECRET=tu-client-secret-aqui
-   ZOHO_REFRESH_TOKEN=tu-refresh-token-aqui
-   ```
+### 3. Configurar variables de entorno
+```bash
+# Crear archivo .env
+ZOHO_CLIENT_ID=tu_client_id
+ZOHO_CLIENT_SECRET=tu_client_secret
+ZOHO_REFRESH_TOKEN=tu_refresh_token
+ZOHO_ORG_ID=tu_org_id
+```
 
-5. **Ejecutar la aplicación**
-   ```bash
-   python app.py
-   ```
+### 4. Ejecutar la aplicación
+```bash
+python app.py
+```
 
-6. **Acceder a la aplicación**
-   Abre tu navegador y ve a: `http://localhost:5000`
+🌐 **Accede a:** http://localhost:5001
 
-## 🔧 Configuración de Zoho Desk API
+## 🔧 Integración en Otros Sistemas
 
-### 1. Crear una aplicación en Zoho Developer Console
+### Opción 1: Integración Simple
+```python
+from zoho_desk_integration import create_ticket_from_external_system
 
+# Crear ticket desde tu código
+ticket = create_ticket_from_external_system(
+    subject="Problema reportado",
+    description="Descripción del problema",
+    contact_email="cliente@ejemplo.com",
+    priority="Medium",
+    external_id="user_123"  # ID de tu sistema
+)
+```
+
+### Opción 2: Blueprint Flask
+```python
+from zoho_desk_integration import create_zoho_desk_blueprint
+
+# Crear y registrar el blueprint
+zoho_blueprint = create_zoho_desk_blueprint(
+    url_prefix='/support',
+    custom_fields={"cf": {"source": "tu_sistema"}}
+)
+app.register_blueprint(zoho_blueprint)
+```
+
+### Opción 3: API REST
+```bash
+# Crear ticket
+POST /support/api/create
+{
+    "subject": "Problema reportado",
+    "description": "Descripción",
+    "contact_email": "cliente@ejemplo.com",
+    "priority": "Medium",
+    "external_id": "user_123"
+}
+
+# Obtener tickets
+GET /support/api/tickets?external_id=user_123
+```
+
+## 📚 Documentación
+
+- **[Guía de Integración](INTEGRATION_GUIDE.md)** - Guía completa paso a paso
+- **[Ejemplo de Integración](example_integration.py)** - Código funcional completo
+- **[Script de Pruebas](test_integration.py)** - Verificación del sistema
+
+## 🎯 Casos de Uso
+
+### E-commerce
+```python
+# Ticket asociado a una orden
+ticket = create_ticket_from_external_system(
+    subject=f"Problema con Orden #{order_id}",
+    description=issue_description,
+    contact_email=user.email,
+    priority="Medium",
+    external_id=f"order_{order_id}",
+    custom_fields={
+        "cf": {
+            "order_id": str(order_id),
+            "user_id": str(user.id),
+            "product_id": str(product.id)
+        }
+    }
+)
+```
+
+### Sistema de Usuarios
+```python
+# Ticket asociado a un usuario
+ticket = create_ticket_from_external_system(
+    subject="Problema de acceso",
+    description="No puedo acceder a mi cuenta",
+    contact_email=user.email,
+    priority="High",
+    external_id=f"user_{user.id}",
+    custom_fields={
+        "cf": {
+            "user_id": str(user.id),
+            "user_name": user.name,
+            "account_type": user.account_type
+        }
+    }
+)
+```
+
+## 🛠️ Configuración de Zoho Desk
+
+### 1. Crear aplicación en Zoho
 1. Ve a [Zoho Developer Console](https://api-console.zoho.com/)
 2. Crea una nueva aplicación
-3. Selecciona "Self-Client" como tipo de aplicación
-4. Configura los scopes necesarios:
-   - `Desk.tickets.READ`
-   - `Desk.tickets.CREATE`
-   - `Desk.tickets.UPDATE`
-   - `Desk.departments.READ`
+3. Configura los scopes necesarios:
+   - `Desk.tickets.ALL`
+   - `Desk.basic.READ`
+   - `Desk.basic.CREATE`
+   - `Desk.contacts.READ`
+   - `Desk.contacts.CREATE`
+   - `Desk.contacts.UPDATE`
+   - `Desk.search.READ`
 
-### 2. Obtener las credenciales
+### 2. Obtener credenciales
+1. Client ID y Client Secret de tu aplicación
+2. Refresh Token (usando el código de autorización)
+3. Organization ID de tu cuenta Zoho Desk
 
-1. **Client ID y Client Secret**: Se muestran en la página de tu aplicación
-2. **Org ID**: Encuéntralo en la URL de tu portal de Zoho Desk
-3. **Refresh Token**: Genera uno usando el Client ID y Client Secret
-
-### 3. Generar Refresh Token
+## 🧪 Pruebas
 
 ```bash
-curl -X POST "https://accounts.zoho.com/oauth/v2/token" \
-  -d "code=TU_AUTHORIZATION_CODE" \
-  -d "client_id=TU_CLIENT_ID" \
-  -d "client_secret=TU_CLIENT_SECRET" \
-  -d "redirect_uri=TU_REDIRECT_URI" \
-  -d "grant_type=authorization_code"
+# Ejecutar pruebas de integración
+python test_integration.py
+
+# Verificar token
+python check_token.py
+
+# Prueba final del sistema
+python final_test.py
 ```
 
-## 📁 Estructura del Proyecto
+## 📊 Estado del Proyecto
 
-```
-sistema-tickets-zoho/
-├── app.py                 # Aplicación principal Flask
-├── forms.py              # Formularios con WTForms
-├── requirements.txt      # Dependencias de Python
-├── env.example          # Ejemplo de variables de entorno
-├── README.md            # Este archivo
-├── templates/           # Plantillas HTML
-│   ├── base.html        # Template base
-│   ├── index.html       # Página principal
-│   ├── create_ticket.html # Formulario de creación
-│   └── tickets.html     # Lista de tickets
-└── static/              # Archivos estáticos
-    └── css/             # Estilos CSS
-```
+- ✅ **Sistema principal** - Completamente funcional
+- ✅ **Integración modular** - Lista para usar
+- ✅ **API REST** - Implementada y probada
+- ✅ **Documentación** - Completa con ejemplos
+- ✅ **Manejo de errores** - Robusto y confiable
+- ✅ **Rate limiting** - Automático
+- ✅ **Campos personalizados** - Flexibles
 
-## 🎯 Uso
-
-### Crear un Ticket
-
-1. Ve a la página principal
-2. Haz clic en "Nuevo Ticket"
-3. Completa el formulario:
-   - **Asunto**: Descripción breve del problema
-   - **Descripción**: Detalles completos del problema
-   - **Email**: Email de contacto
-   - **Prioridad**: Nivel de urgencia
-   - **Departamento**: Departamento específico (opcional)
-4. Haz clic en "Crear Ticket"
-
-### Ver Tickets Existentes
-
-1. Ve a "Ver Tickets" en el menú
-2. Revisa la lista de tickets creados
-3. Haz clic en el ícono de ojo para ver detalles
-4. Haz clic en el ícono de enlace para abrir en Zoho Desk
-
-## 🔒 Seguridad
-
-- Las credenciales se almacenan en variables de entorno
-- Validación de formularios en el servidor
-- Protección CSRF con Flask-WTF
-- Secret key configurable
-
-## 🐛 Solución de Problemas
-
-### Error de autenticación
-- Verifica que las credenciales en `.env` sean correctas
-- Asegúrate de que el refresh token no haya expirado
-
-### Error al crear ticket
-- Verifica que el Org ID sea correcto
-- Confirma que tienes permisos para crear tickets
-
-### Error de conexión
-- Verifica tu conexión a internet
-- Confirma que la API de Zoho Desk esté disponible
-
-## 📝 Licencia
-
-Este proyecto está bajo la Licencia MIT. Ver el archivo `LICENSE` para más detalles.
-
-## 🤝 Contribuciones
-
-Las contribuciones son bienvenidas. Por favor:
+## 🤝 Contribuir
 
 1. Fork el proyecto
 2. Crea una rama para tu feature (`git checkout -b feature/AmazingFeature`)
@@ -164,14 +201,22 @@ Las contribuciones son bienvenidas. Por favor:
 4. Push a la rama (`git push origin feature/AmazingFeature`)
 5. Abre un Pull Request
 
-## 📞 Soporte
+## 📄 Licencia
 
-Si tienes problemas o preguntas:
+Este proyecto está bajo la Licencia MIT - ver el archivo [LICENSE](LICENSE) para detalles.
 
-1. Revisa la documentación de la [API de Zoho Desk](https://desk.zoho.com/support/APIDocument.do)
-2. Verifica que todas las dependencias estén instaladas
-3. Confirma que las variables de entorno estén configuradas correctamente
+## 🆘 Soporte
+
+- 📧 **Email:** tu-email@ejemplo.com
+- 🐛 **Issues:** [GitHub Issues](https://github.com/tu-usuario/zoho-desk-tickets/issues)
+- 📖 **Documentación:** [Guía de Integración](INTEGRATION_GUIDE.md)
+
+## 🙏 Agradecimientos
+
+- [Zoho Desk API](https://desk.zoho.com/developer/docs) por la documentación
+- [Flask](https://flask.palletsprojects.com/) por el framework web
+- [Bootstrap](https://getbootstrap.com/) por el diseño responsive
 
 ---
 
-**Desarrollado con ❤️ usando Flask y la API de Zoho Desk** 
+⭐ **¡Si te gusta este proyecto, dale una estrella en GitHub!** 
