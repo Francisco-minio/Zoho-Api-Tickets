@@ -1,0 +1,116 @@
+{% extends "base.html" %} {% block content %}
+<div class="container mt-4">
+    <h2>Lista de Tickets</h2>
+
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <a href="{{ url_for('create_ticket') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Nuevo Ticket
+            </a>
+        </div>
+        <div class="col-md-4 text-end">
+            <button type="button" class="btn btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#filterPanel">
+                <i class="fas fa-filter"></i> Filtros
+            </button>
+        </div>
+    </div>
+
+    <div class="collapse mb-4" id="filterPanel">
+        <div class="card card-body">
+            <form method="get" action="{{ url_for('list_tickets') }}" class="row g-3">
+                <div class="col-md-4">
+                    <label for="status" class="form-label">Estado</label>
+                    <select name="status" id="status" class="form-select">
+                        <option value="">Todos</option>
+                        {% for status in statuses %}
+                        <option value="{{ status }}" {% if status == current_status %}selected{% endif %}>
+                            {{ status }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="email" class="form-label">Email del Cliente</label>
+                    <input type="email" class="form-control" id="email" name="email" value="{{ current_email if current_email }}" placeholder="ejemplo@dominio.com">
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary me-2">
+                        <i class="fas fa-search"></i> Filtrar
+                    </button>
+                    <a href="{{ url_for('list_tickets') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-times"></i> Limpiar
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %} {% if messages %} {% for category, message in messages %}
+    <div class="alert alert-{{ category }}">{{ message }}</div>
+    {% endfor %} {% endif %} {% endwith %} {% if tickets %}
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Número</th>
+                    <th>Asunto</th>
+                    <th>Estado</th>
+                    <th>Prioridad</th>
+                    <th>Contacto</th>
+                    <th>Departamento</th>
+                    <th>Fecha Creación</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ticket in tickets %}
+                <tr>
+                    <td>{{ ticket.ticketNumber }}</td>
+                    <td>{{ ticket.subject }}</td>
+                    <td>
+                        <span class="badge {% if ticket.status == 'Open' %}bg-success
+                                             {% elif ticket.status == 'Closed' %}bg-secondary
+                                             {% elif ticket.status == 'On Hold' %}bg-warning
+                                             {% elif ticket.status == 'Escalated' %}bg-danger
+                                             {% elif ticket.status == 'Pending' %}bg-info
+                                             {% else %}bg-primary{% endif %}">
+                                {{ ticket.status }}
+                            </span>
+                    </td>
+                    <td>
+                        <span class="badge {% if ticket.priority == 'High' %}bg-danger
+                                             {% elif ticket.priority == 'Medium' %}bg-warning
+                                             {% else %}bg-info{% endif %}">
+                                {{ ticket.priority }}
+                            </span>
+                    </td>
+                    <td>{{ ticket.contact.email if ticket.contact else 'N/A' }}</td>
+                    <td>{{ ticket.department.name if ticket.department else 'N/A' }}</td>
+                    <td>{{ ticket.createdTime.split('T')[0] }}</td>
+                    <td>
+                        <a href="{{ ticket.webUrl }}" target="_blank" class="btn btn-sm btn-info">
+                            <i class="fas fa-external-link-alt"></i> Ver
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        <i class="fas fa-info-circle me-2"></i> {% if current_status or current_email %} No se encontraron tickets con los filtros seleccionados. {% else %} No hay tickets para mostrar. {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+{% block scripts %}
+<script>
+    // Mantener el panel de filtros abierto si hay filtros activos
+    document.addEventListener('DOMContentLoaded', function() {
+        if ('{{ current_status }}' || '{{ current_email }}') {
+            document.getElementById('filterPanel').classList.add('show');
+        }
+    });
+</script>
+{% endblock %} {% endblock %}

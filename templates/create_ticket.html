@@ -1,0 +1,112 @@
+{% extends "base.html" %} {% block title %}Crear Ticket - Sistema de Tickets{% endblock %} {% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="fas fa-plus-circle text-primary me-2"></i> Crear Nuevo Ticket
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" novalidate>
+                    {{ form.hidden_tag() }}
+
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="mb-3">
+                                {{ form.subject.label(class="form-label") }} {{ form.subject(class="form-control" + (" is-invalid" if form.subject.errors else ""), placeholder="Ingrese el asunto del ticket") }} {% if form.subject.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.subject.errors %} {{ error }} {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                {{ form.priority.label(class="form-label") }} {{ form.priority(class="form-select" + (" is-invalid" if form.priority.errors else "")) }} {% if form.priority.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.priority.errors %} {{ error }} {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                {{ form.email.label(class="form-label") }} {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else ""), placeholder="ejemplo@correo.com") }} {% if form.email.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.email.errors %} {{ error }} {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                {{ form.department.label(class="form-label") }} {{ form.department(class="form-select" + (" is-invalid" if form.department.errors else "")) }} {% if form.department.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.department.errors %} {{ error }} {% endfor %}
+                                </div>
+                                {% endif %}
+                                <small class="form-text text-muted">Opcional - Seleccione un departamento específico</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.description.label(class="form-label") }} {{ form.description(class="form-control" + (" is-invalid" if form.description.errors else ""), rows="5", placeholder="Describa detalladamente el problema o solicitud...") }} {% if form.description.errors
+                        %}
+                        <div class="invalid-feedback">
+                            {% for error in form.description.errors %} {{ error }} {% endfor %}
+                        </div>
+                        {% endif %}
+                        <small class="form-text text-muted">
+                            <i class="fas fa-info-circle me-1"></i>
+                            Proporcione información detallada para un mejor servicio
+                        </small>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('index') }}" class="btn btn-secondary me-md-2">
+                            <i class="fas fa-times me-2"></i>Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-paper-plane me-2"></i>Crear Ticket
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Información adicional -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-lightbulb text-warning me-2"></i> Consejos para crear un buen ticket
+                </h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        <strong>Asunto claro:</strong> Describa brevemente el problema
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        <strong>Descripción detallada:</strong> Incluya pasos para reproducir el problema
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        <strong>Prioridad adecuada:</strong> Seleccione la urgencia correcta
+                    </li>
+                    <li class="mb-0">
+                        <i class="fas fa-check text-success me-2"></i>
+                        <strong>Email válido:</strong> Para recibir actualizaciones del ticket
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
